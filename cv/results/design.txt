@@ -1,0 +1,56 @@
+ADDITIONAL CV VALIDATION: PAIRED SERIES-LENGTH STUDY
+This is additional validation, separate from the accepted paper's simulation tables.
+Replicates per length: 50; seeds: 51001 through 51050.
+Lengths T: 1200, 2400, 4800, 9600
+Candidate B: 1, 2, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96
+Candidate K: 5, 8, 12, 16, 24, 32, 48, 64, 96
+Feasible pairs: B divides T, L=T/B > 50, 5 <= K < L^0.7.
+All observations are used. These practical constraints do not assert asymptotic optimality.
+
+DATA GENERATION
+Three independent Gaussian AR(2) series with pole frequencies (0.08, 0.20, 0.34)
+cycles/sample and radii (0.88, 0.90, 0.86). For component j:
+phi1_j = 2*r_j*cos(2*pi*f_j), phi2_j = -r_j^2; innovation variance
+(1+phi2_j)*((1-phi2_j)^2-phi1_j^2)/(1-phi2_j) gives unit stationary variance.
+Generate from zero with 1000 burn-in observations and two extra delay observations.
+Mixing matrix rows: (1,1,1)/sqrt(3), (1,0,-1)/sqrt(2), (1,-2,1)/sqrt(6).
+Apply delays (0,1,2) to the mixed observed channels, then amplitudes
+a_j(u)=exp(0.55*sin(4*pi*u + 2*pi*(j-1)/3)), u=t/T.
+Each seed generates the stationary mixed/delayed series once at T=9600.
+Shorter lengths share prefixes of that realization; modulation is applied at t/T.
+The two cycles in normalized time remain fixed as T increases.
+Coherence and phase are constant in time in this design; spectral powers vary.
+RNG: Mersenne-Twister, Inversion, Rejection; explicit seed for each replicate.
+
+CV AND KNOWN-TRUTH ASSESSMENT
+CV uses the raw negative log-likelihood criterion, energy_normalize=FALSE.
+Mean-zero inputs, no additional detrending or block standardization.
+Interior positive Fourier frequencies are scored; the donor block neighborhood
+includes b-1, b, b+1, clipped to the available blocks.
+Each CV choice is computed using only the simulated observations before truth scoring.
+Truth quadrature: 384 time midpoints x 192 positive-frequency midpoints.
+u_i=(i-0.5)/384 and omega_j=(j-0.5)/(2*192), in cycles/sample.
+F(u,omega)=A(u) D(omega) M diag(f_j(omega)) M* D(omega)* A(u),
+where D_jj=exp(-2*pi*i*omega*delay_j); each AR density includes 1/(2*pi).
+Loss averages logdet(G)+tr(G^{-1}F)-logdet(F)-p with p=3, G=fitted spectrum.
+Every fitted candidate is evaluated on that same grid, using exact midpoint DFTs.
+A blockwise fitted spectrum is constant in time within its block; the truth is not.
+The replication oracle minimizes loss among fitted candidates for that dataset.
+The empirical best fixed pair minimizes candidate loss averaged over all replicates.
+The mean ratio averages individual CV/oracle loss ratios, not a ratio of mean losses.
+Near-optimal counts use relative excess thresholds 1%, 5%, and 10%.
+Numerical ties in summaries are resolved by smaller B, then smaller K.
+The spectral-matrix loss assesses tuning, not downstream fEBA band recovery.
+
+NUMERICAL DIAGNOSTICS
+Feasible candidate assessments: 14050; all truth losses finite.
+CV ridge activations: 0.
+Truth-loss ridge activations: 0.
+Invalid CV folds: 0.
+
+OUTPUTS
+per_replication.csv: one row per paired seed and length, with CV/oracle pairs and losses.
+mean_candidate_risks.csv: mean CV score, mean truth loss and its Monte Carlo SE
+for each feasible (T,B,K); no rows for infeasible candidates.
+summary.csv: four descriptive rows, one per series length.
+No trajectories, checkpoints, or per-candidate replicate files are written.

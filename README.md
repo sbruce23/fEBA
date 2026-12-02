@@ -1,4 +1,31 @@
-# Efficient Algorithm for Frequency-Domain Dimension Reduction of Functional Time Series via Adaptive Frequency Band Learning
+# fEBA: Adaptive Frequency Band Learning
+
+R code accompanying **Adaptive Frequency Band Learning of Nonstationary
+Functional Time Series: An Application to High-Dimensional EEG Signals**, by
+Pramita Bagchi and Scott A. Bruce. Accepted for publication in *The Annals of
+Applied Statistics*, April 4, 2026. See [CITATION.cff](CITATION.cff) for citation
+information; a final article DOI will be added when available.
+
+## Selecting blocks and tapers with cross-validation
+
+The [CV guide](cv/README.md) describes an optional procedure for jointly
+selecting the number of time blocks and sine tapers, based on Section S.7 of
+the paper's supplementary material. It includes a standalone base-R
+implementation, a small example, and additional simulation validation with
+50 replications at each of four series lengths.
+
+From the repository root, run:
+
+```r
+source("cv/example.R")
+example <- run_cv_example()
+```
+
+The CV examples assess local spectral estimation. Integration with the
+existing fEBA band-search implementation is a separate step. The original
+demonstrations below retain their specified tuning choices. The code supplied
+for the accepted paper is available at
+[commit 35a0936](https://github.com/sbruce23/fEBA/tree/35a0936ed2b039cebdf4b6a9248d52a93ff44761).
 
 ## Description: 
 Instructions for implementing empirical band analysis

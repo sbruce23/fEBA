@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use fEBA or its CV implementation, please cite the accompanying paper."
+title: "fEBA: Adaptive Frequency Band Learning"
+type: software
+authors:
+  - family-names: Bruce
+    given-names: Scott A.
+  - family-names: Bagchi
+    given-names: Pramita
+url: "https://github.com/sbruce23/fEBA"
+license: MIT
+preferred-citation:
+  type: article
+  authors:
+    - family-names: Bagchi
+      given-names: Pramita
+    - family-names: Bruce
+      given-names: Scott A.
+  title: "Adaptive Frequency Band Learning of Nonstationary Functional Time Series: An Application to High-Dimensional EEG Signals"
+  journal: "The Annals of Applied Statistics"
+  year: 2026
+  notes: "Accepted for publication April 4, 2026; final bibliographic details pending."
