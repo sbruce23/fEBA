@@ -106,11 +106,112 @@ in S.7; these implementation details do not require reversing its criterion.
 ## Additional simulation validation
 
 The study uses 50 paired seeds, `51001:51050`, at lengths
-`T = 1200, 2400, 4800, 9600`. A three-component process combines stationary
-AR(2) components, orthogonal mixing, channel delays, and smooth amplitude
-modulation on normalized time `u = t/T`. The same two-cycle time variation
-is retained at every length. Full parameters, candidate grids, and seeds are
-recorded in [results/design.txt](results/design.txt).
+`T = 1200, 2400, 4800, 9600`. The process below is the design for this
+additional validation study. Full parameters, candidate grids, and seeds
+are recorded in [results/design.txt](results/design.txt).
+
+### Simulated time-series process
+
+Three independent Gaussian AR(2) components provide spectral concentration
+near 0.08, 0.20, and 0.34 cycles per observation. For latent component
+$\ell=1,2,3$,
+
+```math
+Z_{\ell,t}
+= \phi_{1\ell}Z_{\ell,t-1}
++ \phi_{2\ell}Z_{\ell,t-2}
++ \sigma_\ell\varepsilon_{\ell,t},
+\qquad \varepsilon_{\ell,t}\sim N(0,1),
+```
+
+with innovations independent over components and time. The coefficients are
+$\phi_{1\ell}=2r_\ell\cos(2\pi\nu_\ell)$ and
+$\phi_{2\ell}=-r_\ell^2$, with pole frequencies
+$\nu=(0.08,0.20,0.34)$ and radii $r=(0.88,0.90,0.86)$. The innovation
+variances give each latent process unit stationary variance. The simulator
+starts at zero and discards a 1,000-observation burn-in.
+
+The three observed channels are formed by mixing these components, applying
+channel delays $d=(0,1,2)$, and then modulating their amplitudes:
+
+```math
+X_{j,t,T}
+= a_j(t/T)\sum_{\ell=1}^{3}M_{j\ell}Z_{\ell,t-d_j},
+\qquad
+a_j(u)=\exp\{0.55\sin(4\pi u+2\pi(j-1)/3)\},
+```
+
+where $u=t/T$ is normalized time and the orthogonal mixing matrix is
+
+```math
+M=\begin{bmatrix}
+1/\sqrt{3} & 1/\sqrt{3} & 1/\sqrt{3}\\
+1/\sqrt{2} & 0 & -1/\sqrt{2}\\
+1/\sqrt{6} & -2/\sqrt{6} & 1/\sqrt{6}
+\end{bmatrix}.
+```
+
+Mixing creates dependence between channels; the delays produce nonzero
+imaginary cross-spectra. Amplitude modulation produces two cycles of time
+variation on $0<u\leq1$, with different phases across channels. This same
+normalized-time pattern is retained as T increases.
+
+For each seed, the stationary mixed and delayed series is generated once
+at length 9,600. Shorter lengths use prefixes of that realization, with
+amplitudes evaluated again at $u=t/T$. Thus replicates are paired across
+lengths. The complete generator is in [simulation.R](simulation.R).
+
+<details>
+<summary>Innovation variances and the known spectral matrix</summary>
+
+The innovation variance for latent component $\ell$ is
+
+```math
+\sigma_\ell^2=
+\frac{(1+\phi_{2\ell})
+[(1-\phi_{2\ell})^2-\phi_{1\ell}^2]}
+{1-\phi_{2\ell}}.
+```
+
+Its stationary spectrum is
+
+```math
+g_\ell(\omega)=
+\frac{\sigma_\ell^2}
+{2\pi\left|
+1-\phi_{1\ell}e^{-2\pi i\omega}
+-\phi_{2\ell}e^{-4\pi i\omega}
+\right|^2},
+```
+
+so the known time-varying spectral entries are
+
+```math
+F_{jk}(u,\omega)
+=a_j(u)a_k(u)e^{-2\pi i\omega(d_j-d_k)}
+\sum_{\ell=1}^{3}M_{j\ell}M_{k\ell}g_\ell(\omega).
+```
+
+Frequencies are in cycles per observation. These formulas retain the same
+`1/(2*pi)` normalization as the estimator. The sign of the phase agrees
+with the estimator's Fourier cross-product $J_j\overline{J_k}$.
+
+Magnitude-squared coherence is
+
+```math
+C_{jk}(u,\omega)=
+\frac{|F_{jk}(u,\omega)|^2}
+{F_{jj}(u,\omega)F_{kk}(u,\omega)}.
+```
+
+The positive amplitude factors cancel from this ratio, and the delay phase
+has unit modulus. Consequently, true coherence varies with frequency but
+is constant in time in this design. The power and the real and imaginary
+cross-spectral components still vary with time.
+
+</details>
+
+### Assessment against known truth
 
 CV uses data only. Assessment compares each full-data candidate with the
 known complex spectral matrix on the same **384 by 192** midpoint grid in
@@ -125,6 +226,63 @@ dataset. The **empirical best fixed pair** minimizes mean loss across the
 50 datasets; it estimates a population optimum and has Monte Carlo
 uncertainty. The common truth grid is used only for assessment. CV uses
 the Fourier frequencies associated with each candidate block length.
+
+### True and CV-estimated time-varying spectra
+
+The figures use the **first prespecified replicate, seed 51001**, at two
+series lengths. Each figure compares the common analytic truth (left) with
+the full-data fits chosen by **data-only CV** at T = 2,400 (middle) and
+T = 9,600 (right).
+
+| Series length T | CV-selected B | CV-selected K | Block length N = T/B |
+|---:|---:|---:|---:|
+| 2,400 | 12 | 16 | 200 |
+| 9,600 | 24 | 32 | 400 |
+
+The display uses a common **384 by 256** midpoint grid in normalized time
+and positive frequency. This is separate from the **384 by 192** grid used
+for the numerical assessment loss. The fitted spectra are evaluated
+directly at the display frequencies and are constant within the selected
+time blocks, which accounts for their vertical boundaries. Within each
+row, truth and both estimates use the same color limits, covering the full
+range of values.
+
+**Power spectra.** Rows show $F_{11}$, $F_{22}$, and $F_{33}$ on logarithmic
+color scales. These panels show the shared oscillatory structure and the
+different timing of amplitude changes across channels.
+
+![True and CV-estimated power spectra for all three channels at T = 2400 and 9600](figures/spectra_power.png)
+
+<details>
+<summary>Real and imaginary cross-spectra, and coherence</summary>
+
+**Real cross-spectra.** Rows show the real parts of $F_{12}$, $F_{13}$,
+and $F_{23}$. The diverging color scales are centered at zero.
+
+![True and CV-estimated real cross-spectra for channel pairs 12, 13, and 23](figures/spectra_cross_real.png)
+
+**Imaginary cross-spectra.** Rows show the imaginary parts for the same
+three channel pairs, using symmetric color limits around zero. The delays
+generate phase differences between channels, giving nonzero imaginary
+components. Together with the power and real cross-spectra, these panels
+cover all unique entries of the Hermitian spectral matrix.
+
+![True and CV-estimated imaginary cross-spectra for channel pairs 12, 13, and 23](figures/spectra_cross_imaginary.png)
+
+**Magnitude-squared coherence.** Rows show $C_{12}$, $C_{13}$, and $C_{23}$
+on the fixed scale from 0 to 1. True coherence is constant over time
+because the channel amplitude factors cancel. Variation over time in the
+estimated coherence reflects estimation error for this design.
+
+![True and CV-estimated magnitude-squared coherence for channel pairs 12, 13, and 23](figures/spectra_coherence.png)
+
+</details>
+
+These single-replicate plots illustrate the fitted spectral components.
+The selection distributions and loss summaries below assess performance
+across all 50 replicates. [plot_spectra.R](plot_spectra.R) regenerates the
+four figures; the selected settings and display-grid sizes are recorded in
+[spectra_example_metadata.csv](figures/spectra_example_metadata.csv).
 
 ### Selection at a fixed series length
 
@@ -178,11 +336,31 @@ retain their stated settings.
 ## Reproduce the results
 
 The small CSV files retain the selections, risks, and mean candidate
-results needed for both figures. Regenerate the figures without fitting:
+results needed for the two selection-distribution figures. Regenerate
+those figures without fitting:
 
 ```sh
 Rscript cv/plot_results.R cv/results cv/figures
 ```
+
+Regenerate the four spectral-component figures using the first
+prespecified seed and its saved CV choices. This recreates the paired data
+and refits only the two illustrated spectra:
+
+```sh
+Rscript cv/plot_spectra.R cv/results cv/figures
+```
+
+To also rerun data-only CV for those two datasets and check that it recovers
+the saved choices, add `true` as the final argument:
+
+```sh
+Rscript cv/plot_spectra.R cv/results cv/figures true
+```
+
+The spectral plotting script uses base R and writes PNG and PDF versions
+of all four figures. Sourcing it defines its functions without generating
+plots or rerunning selection.
 
 Reproduce the full study from scratch, saving to a separate directory:
 
