@@ -24,9 +24,15 @@ Rscript cv/example.R
 Rscript cv/tests.R
 ```
 
-Or run `source("cv/example.R"); example <- run_cv_example()` in R. The small
-example uses the first prespecified validation dataset at T = 1200 and prints
-the selected block count, block length, taper count, and bandwidth. For your own data:
+Or run the example in R:
+
+```r
+source("cv/example.R")
+example <- run_cv_example()
+```
+
+The small example uses the first prespecified validation dataset at T = 1200
+and prints the selected block count, block length, taper count, and bandwidth. For your own data:
 
 ```r
 source("cv/fEBA_cv.R")
@@ -66,7 +72,9 @@ For each feasible pair `(B, K)`:
 4. Evaluate the multivariate Whittle negative log likelihood, up to
    candidate-independent constants:
 
-   $$\ell = \log\det S + \operatorname{tr}(S^{-1}I).$$
+   ```math
+   \ell = \log\det S + \mathrm{tr}(S^{-1}I).
+   ```
 
 5. Average over the scored block-frequency locations and select the pair
    with the **smallest** score.
@@ -108,7 +116,9 @@ CV uses data only. Assessment compares each full-data candidate with the
 known complex spectral matrix on the same **384 by 192** midpoint grid in
 normalized time and positive frequency. The assessment loss averages
 
-$$d(F,G)=\log\det G+\operatorname{tr}(G^{-1}F)-\log\det F-p.$$
+```math
+d(F,G) = \log\det G + \mathrm{tr}(G^{-1}F) - \log\det F - p.
+```
 
 The **replication-specific oracle** minimizes this loss separately for each
 dataset. The **empirical best fixed pair** minimizes mean loss across the
