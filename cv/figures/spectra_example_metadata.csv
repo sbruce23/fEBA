@@ -1,0 +1,3 @@
+"Tlen","seed","B","K","N","bandwidth","n_time","n_frequency","selection","display"
+2400,51001,12,16,200,0.0845771144278607,384,256,"CV","direct DFT; constant within blocks"
+9600,51001,24,32,400,0.0822942643391521,384,256,"CV","direct DFT; constant within blocks"
