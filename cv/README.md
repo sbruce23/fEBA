@@ -161,8 +161,7 @@ at length 9,600. Shorter lengths use prefixes of that realization, with
 amplitudes evaluated again at $u=t/T$. Thus replicates are paired across
 lengths. The complete generator is in [simulation.R](simulation.R).
 
-<details>
-<summary>Innovation variances and the known spectral matrix</summary>
+#### Innovation variances and the known spectral matrix
 
 The innovation variance for latent component $\ell$ is
 
@@ -208,8 +207,6 @@ The positive amplitude factors cancel from this ratio, and the delay phase
 has unit modulus. Consequently, true coherence varies with frequency but
 is constant in time in this design. The power and the real and imaginary
 cross-spectral components still vary with time.
-
-</details>
 
 ### Assessment against known truth
 
